@@ -1,0 +1,434 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Profile - FlowDeck{% endblock %}
+
+{% block favicon %}
+<link rel="icon" type="image/svg+xml" href="{{ url_for('favicon.favicon_section', section='user') }}">
+{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Modern Background */
+body {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    position: relative;
+}
+
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: 
+        radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.container-fluid {
+    position: relative;
+    z-index: 1;
+}
+
+/* Glass Morphism Cards */
+.card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    border-radius: 20px;
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+}
+
+/* Gradient Header */
+.page-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 20px;
+    padding: 2rem;
+    color: white;
+    margin-bottom: 2rem;
+}
+
+.breadcrumb {
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    padding: 0.75rem 1rem;
+}
+
+.breadcrumb-item + .breadcrumb-item::before {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.breadcrumb-item a {
+    color: white;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.breadcrumb-item a:hover {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.breadcrumb-item.active {
+    color: rgba(255, 255, 255, 0.9);
+}
+
+/* Form Styling */
+.form-label {
+    font-weight: 600;
+    color: #1f2937;
+    margin-bottom: 0.5rem;
+}
+
+.form-control, .form-select {
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 0.75rem 1rem;
+    transition: all 0.3s ease;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    transform: translateY(-1px);
+}
+
+/* File Input Styling */
+.form-control[type="file"] {
+    padding: 0.5rem;
+}
+
+.form-control[type="file"]::file-selector-button {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    margin-right: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.form-control[type="file"]::file-selector-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+/* Profile Picture Preview */
+.profile-preview {
+    position: relative;
+    display: inline-block;
+}
+
+.profile-preview img {
+    border: 4px solid white;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+}
+
+.profile-preview:hover img {
+    transform: scale(1.05);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+/* Buttons */
+.btn-gradient {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border-radius: 12px;
+    font-weight: 600;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    transition: all 0.3s ease;
+}
+
+.btn-gradient:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+    color: white;
+}
+
+.btn-outline-secondary {
+    border: 2px solid #6b7280;
+    border-radius: 12px;
+    padding: 0.75rem 1.5rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-outline-secondary:hover {
+    background: #6b7280;
+    transform: translateY(-2px);
+}
+
+/* Section Headers */
+.section-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid #e5e7eb;
+}
+
+.section-header i {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+}
+
+.gradient-primary { background: linear-gradient(135deg, #667eea, #764ba2); color: white; }
+.gradient-success { background: linear-gradient(135deg, #10b981, #059669); color: white; }
+.gradient-info { background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; }
+.gradient-warning { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; }
+
+/* Info Cards */
+.info-card {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+    border: 1px solid rgba(102, 126, 234, 0.2);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.info-card h6 {
+    color: #667eea;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.alert-info {
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    border: none;
+    color: white;
+    border-radius: 12px;
+}
+
+/* Animations */
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-slide-up {
+    animation: slideUp 0.6s ease-out;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .page-header {
+        padding: 1.5rem 1rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="page-header animate-slide-up">
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="{{ url_for('user.profile') }}"><i class="fas fa-user me-1"></i>Profile</a></li>
+                <li class="breadcrumb-item active">Edit Profile</li>
+            </ol>
+        </nav>
+        <h1 class="h2 mb-1 fw-bold">
+            <i class="fas fa-user-edit me-2"></i>Edit Profile
+        </h1>
+        <p class="mb-0 opacity-90">Update your personal information and preferences</p>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card animate-slide-up" style="animation-delay: 0.1s;">
+                <div class="card-body p-4">
+                    <form method="POST" enctype="multipart/form-data">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        
+                        <!-- Personal Information Section -->
+                        <div class="section-header">
+                            <i class="fas fa-user gradient-primary"></i>
+                            <h5 class="mb-0">Personal Information</h5>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="name" class="form-label">
+                                Full Name <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="name" name="name" 
+                                   value="{{ current_user.name }}" required>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="phone" class="form-label">Phone Number</label>
+                                <input type="tel" class="form-control" id="phone" name="phone" 
+                                       value="{{ current_user.phone or '' }}" placeholder="+1 (555) 000-0000">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="designation" class="form-label">Designation</label>
+                                <input type="text" class="form-control" id="designation" name="designation" 
+                                       value="{{ current_user.designation or '' }}" placeholder="e.g., Senior Developer">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="bio" class="form-label">Bio</label>
+                            <textarea class="form-control" id="bio" name="bio" rows="3" 
+                                      placeholder="Tell us about yourself...">{{ current_user.bio or '' }}</textarea>
+                            <small class="form-text text-muted">Brief description about yourself</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="profile_picture" class="form-label">Profile Picture</label>
+                            {% if current_user.profile_picture %}
+                            <div class="mb-2">
+                                <img src="{{ url_for('static', filename='uploads/profiles/' + (current_user.profile_picture if current_user.profile_picture else 'default.png')) }}" alt="{{ current_user.name }}" class="avatar-img">
+                                     class="rounded-circle" width="60" height="60">
+                            </div>
+                            {% endif %}
+                            <input type="file" class="form-control" id="profile_picture" name="profile_picture" accept="image/*">
+                            <small class="form-text text-muted">Supported formats: JPG, PNG, GIF (Max: 5MB)</small>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <h5 class="mb-3">
+                            <i class="fas fa-share-alt text-success"></i>
+                            Social Links <small class="text-muted">(Optional)</small>
+                        </h5>
+
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label for="linkedin" class="form-label">
+                                    <i class="fab fa-linkedin text-primary"></i> LinkedIn
+                                </label>
+                                <input type="url" class="form-control" id="linkedin" name="linkedin" 
+                                       value="{{ current_user.linkedin or '' }}" placeholder="https://linkedin.com/in/username">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="twitter" class="form-label">
+                                    <i class="fab fa-twitter text-info"></i> Twitter
+                                </label>
+                                <input type="url" class="form-control" id="twitter" name="twitter" 
+                                       value="{{ current_user.twitter or '' }}" placeholder="https://twitter.com/username">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="github" class="form-label">
+                                    <i class="fab fa-github text-dark"></i> GitHub
+                                </label>
+                                <input type="url" class="form-control" id="github" name="github" 
+                                       value="{{ current_user.github or '' }}" placeholder="https://github.com/username">
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('user.profile') }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Save Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm bg-light">
+                <div class="card-body">
+                    <h5 class="mb-3">
+                        <i class="fas fa-info-circle text-info"></i>
+                        Profile Tips
+                    </h5>
+                    
+                    <div class="mb-3">
+                        <h6 class="text-primary">Profile Picture</h6>
+                        <p class="small text-muted mb-0">
+                            A professional profile picture helps your team recognize you. Use a clear, recent photo for best results.
+                        </p>
+                    </div>
+
+                    <div class="mb-3">
+                        <h6 class="text-primary">Bio</h6>
+                        <p class="small text-muted mb-0">
+                            Share a brief description of your role, expertise, or interests. This helps team members understand your background.
+                        </p>
+                    </div>
+
+                    <div class="alert alert-info mb-0">
+                        <i class="fas fa-lock"></i>
+                        <strong>Privacy:</strong> Your email and phone number are only visible to your team members.
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mt-3">
+                <div class="card-body">
+                    <h6 class="mb-3">
+                        <i class="fas fa-shield-alt text-warning"></i>
+                        Account Info
+                    </h6>
+                    <dl class="row mb-0 small">
+                        <dt class="col-sm-5">Email:</dt>
+                        <dd class="col-sm-7">{{ current_user.email }}</dd>
+                        
+                        <dt class="col-sm-5">Department:</dt>
+                        <dd class="col-sm-7">
+                            {% if current_user.department %}
+                            {{ current_user.department.name }}
+                            {% else %}
+                            <span class="text-muted">—</span>
+                            {% endif %}
+                        </dd>
+                        
+                        <dt class="col-sm-5">Member Since:</dt>
+                        <dd class="col-sm-7">{{ current_user.created_at.strftime('%b %Y') if current_user.created_at else '—' }}</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // File size validation
+    const fileInput = document.getElementById('profile_picture');
+    fileInput.addEventListener('change', function() {
+        if (this.files[0]) {
+            const fileSize = this.files[0].size / 1024 / 1024; // in MB
+            if (fileSize > 5) {
+                alert('File size exceeds 5MB. Please choose a smaller file.');
+                this.value = '';
+            }
+        }
+    });
+});
+</script>
+{% endblock %}
